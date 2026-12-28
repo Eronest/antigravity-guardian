@@ -1,0 +1,15 @@
+# Runtime state & logs (normally stored in ~/.gemini/guardian-state/)
+daemon.json
+daemon.lock
+*.tmp
+*.on
+audit.jsonl
+audit.prev.jsonl
+guardian-config.json
+
+# OS & editor junk
+.DS_Store
+Thumbs.db
+*.log
+node_modules/
+backup-*/

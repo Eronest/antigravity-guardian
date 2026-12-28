@@ -1,0 +1,21 @@
+{
+  "name": "antigravity-guardian",
+  "displayName": "Antigravity Guardian",
+  "version": "1.0.0",
+  "description": "Codex-style local small-model security guardian for Antigravity Auto mode: 3-tier risk verdicts (allow / ask / deny), cross-platform anti-tamper & secret redlines, warm stream-json daemon, and redacted audit logging.",
+  "author": {
+    "name": "Eronest",
+    "url": "https://github.com/Eronest"
+  },
+  "homepage": "https://github.com/Eronest/antigravity-guardian#readme",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/Eronest/antigravity-guardian.git"
+  },
+  "logo": "assets/logo.svg",
+  "suggestedPrompts": [
+    "Check Antigravity Guardian daemon status and recent audit log",
+    "Customize trusted commands or reviewer model in ~/.gemini/guardian-config.json",
+    "Explain how Antigravity Guardian handles Auto, Turbo, and Request Review modes"
+  ]
+}

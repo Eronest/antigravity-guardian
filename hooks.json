@@ -1,0 +1,23 @@
+{
+  "antigravity-guardian": {
+    "SessionStart": [
+      {
+        "type": "command",
+        "command": "node ./hooks/warmup.mjs",
+        "timeout": 5
+      }
+    ],
+    "PreToolUse": [
+      {
+        "matcher": "^(run_command|read_file|write_file|edit_file|write_to_file|replace_file_content|multi_replace_file_content|call_mcp_tool|mcp_.*|.*/.*|list_resources|read_resource|manage_task|schedule|search_web)$",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node ./hooks/review.mjs",
+            "timeout": 65
+          }
+        ]
+      }
+    ]
+  }
+}

@@ -1,0 +1,29 @@
+{
+  "name": "antigravity-guardian",
+  "version": "1.0.0",
+  "description": "Codex-style local small-model security guardian plugin for Google Antigravity",
+  "type": "module",
+  "private": false,
+  "license": "MIT",
+  "author": "Eronest <https://github.com/Eronest>",
+  "homepage": "https://github.com/Eronest/antigravity-guardian#readme",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/Eronest/antigravity-guardian.git"
+  },
+  "engines": {
+    "node": ">=18.18.0"
+  },
+  "scripts": {
+    "test": "node --test test/guardian.test.mjs"
+  },
+  "keywords": [
+    "antigravity",
+    "antigravity-plugin",
+    "security",
+    "guardian",
+    "hooks",
+    "codex",
+    "ai-agent"
+  ]
+}

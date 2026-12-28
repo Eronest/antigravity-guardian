@@ -1,0 +1,11 @@
+{
+  "model": "gemini-helium-low",
+  "language": "auto",
+  "idleTtlMinutes": 15,
+  "workerMaxReviews": 12,
+  "workerMaxTokens": 64000,
+  "readonlyCacheTtlSeconds": 180,
+  "trustedCommands": [],
+  "extraReadonlyMcpTools": [],
+  "extraSensitivePaths": []
+}

@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128" role="img" aria-label="Antigravity Guardian">
+  <defs>
+    <linearGradient id="shieldGrad" x1="16" y1="14" x2="112" y2="114" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#2563EB"/>
+      <stop offset="55%" stop-color="#0EA5E9"/>
+      <stop offset="100%" stop-color="#10B981"/>
+    </linearGradient>
+    <linearGradient id="innerGlow" x1="64" y1="24" x2="64" y2="104" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.28"/>
+      <stop offset="100%" stop-color="#FFFFFF" stop-opacity="0.04"/>
+    </linearGradient>
+  </defs>
+  <path
+    d="M64 14 L106 30 V62 C106 87 88.5 105.5 64 114 C39.5 105.5 22 87 22 62 V30 Z"
+    fill="url(#shieldGrad)"
+    stroke="#0F172A"
+    stroke-opacity="0.18"
+    stroke-width="2"
+    stroke-linejoin="round"
+  />
+  <path
+    d="M64 22 L98 35 V61.5 C98 82 83.5 97.5 64 105 C44.5 97.5 30 82 30 61.5 V35 Z"
+    fill="url(#innerGlow)"
+  />
+  <path
+    d="M46 65 L58.5 77.5 L83 51"
+    fill="none"
+    stroke="#FFFFFF"
+    stroke-width="9"
+    stroke-linecap="round"
+    stroke-linejoin="round"
+  />
+</svg>
