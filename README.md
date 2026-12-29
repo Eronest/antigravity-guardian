@@ -24,7 +24,7 @@ Instead of blocking every out-of-sandbox command or MCP call with manual prompts
   3. **Layer 3 — Warm Local Small-Model Guardian**:
      - Runs a persistent localhost daemon (`127.0.0.1:0` with a random 32-byte auth token) backed by a single warm `agy --mode plan --input-format stream-json --output-format stream-json` worker (zero extra API key required).
      - Prompt-cache reuse cuts warm review latency by ~3–4× (~5–8 s vs ~20 s cold) and caches repeated pure read-only low-risk checks for 3 minutes in memory.
-     - **Injection-isolated context**: Extracts only recent explicit user messages from `transcript.jsonl`—never raw web pages or tool outputs.
+     - **Injection-isolated context (with subagent inheritance)**: Extracts only recent explicit user messages from `transcript.jsonl`—never raw web pages, tool outputs, or delegated system prompts. Subagents spawned by `/boost` or `invoke_subagent` securely inherit the root conversation's explicit user requests via `rootConversationId`.
      - **3-tier Codex verdicts**:
        - `allow` (`low` / `medium`) → `auto_approve`
        - `ask` (`high`) → `force_ask` (human confirmation)

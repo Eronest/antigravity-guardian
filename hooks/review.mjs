@@ -18,23 +18,34 @@ async function handleEvent(event) {
 
   const t0 = Date.now();
   const convId = event?.rootConversationId || event?.conversationId || '';
+  const subConvId =
+    event?.rootConversationId &&
+    event?.conversationId &&
+    String(event.rootConversationId).toLowerCase() !== String(event.conversationId).toLowerCase()
+      ? String(event.conversationId)
+      : undefined;
   const toolName = String(event?.toolCall?.name || '');
 
-  const [{ evaluatePolicy, extractUserIntent }, { appendAudit }, { MSG }] = await Promise.all([
+  const [{ evaluatePolicy, extractUserIntent, resolveRootTranscriptPath }, { appendAudit }, { MSG }] = await Promise.all([
     import('../src/policy.mjs'),
     import('../src/audit.mjs'),
     import('../src/i18n.mjs')
   ]);
 
+  const logAudit = fields => appendAudit({
+    convId,
+    ...(subConvId ? { subConvId } : {}),
+    route: route.source,
+    tool: toolName,
+    ...fields
+  });
+
   const policy = evaluatePolicy(event);
 
   if (policy.action === 'pass') {
     if (process.env.GUARDIAN_LOG_PASS === '1') {
-      appendAudit({
-        convId,
-        route: route.source,
+      logAudit({
         stage: policy.stage,
-        tool: toolName,
         target: policy.target,
         decision: 'pass',
         ms: Date.now() - t0
@@ -44,11 +55,8 @@ async function handleEvent(event) {
   }
 
   if (policy.action === 'fast_approve') {
-    appendAudit({
-      convId,
-      route: route.source,
+    logAudit({
       stage: policy.stage,
-      tool: toolName,
       target: policy.target,
       decision: 'auto_approve',
       risk: 'low',
@@ -59,11 +67,8 @@ async function handleEvent(event) {
   }
 
   if (policy.action === 'ask') {
-    appendAudit({
-      convId,
-      route: route.source,
+    logAudit({
       stage: policy.stage,
-      tool: toolName,
       target: policy.target,
       decision: 'force_ask',
       risk: 'high',
@@ -74,11 +79,8 @@ async function handleEvent(event) {
   }
 
   if (policy.action === 'deny') {
-    appendAudit({
-      convId,
-      route: route.source,
+    logAudit({
       stage: policy.stage,
-      tool: toolName,
       target: policy.target,
       decision: 'deny',
       risk: 'critical',
@@ -89,14 +91,12 @@ async function handleEvent(event) {
   }
 
   // Layer 3: Codex-style Guardian review via persistent daemon (lazy-loaded only when needed)
-  const intent = extractUserIntent(event?.transcriptPath, event?.lastUserInput);
+  const rootTranscriptPath = resolveRootTranscriptPath(event);
+  const intent = extractUserIntent(event?.transcriptPath, event?.lastUserInput, rootTranscriptPath);
   if (!intent.currentUserRequest && intent.recentUserRequests.length === 0) {
     const reason = MSG.missingIntentAsk;
-    appendAudit({
-      convId,
-      route: route.source,
+    logAudit({
       stage: 'missing-intent',
-      tool: toolName,
       target: policy.target,
       decision: 'force_ask',
       risk: 'high',
@@ -137,12 +137,9 @@ async function handleEvent(event) {
       hookOut = ask(MSG.guardianAsk(verdict.risk, verdict.reason));
     }
 
-    appendAudit({
-      convId,
-      route: route.source,
+    logAudit({
       stage: verdict.cached ? 'guardian-cache' : 'guardian',
       model: MODEL_SLUG,
-      tool: toolName,
       category: policy.category,
       target: policy.target,
       outcome: verdict.outcome,
@@ -158,12 +155,9 @@ async function handleEvent(event) {
   } catch (err) {
     const errMsg = String(err?.message || err);
     const reason = MSG.guardianFallback(errMsg.slice(0, 110));
-    appendAudit({
-      convId,
-      route: route.source,
+    logAudit({
       stage: 'fallback-error',
       model: MODEL_SLUG,
-      tool: toolName,
       target: policy.target,
       decision: 'force_ask',
       risk: 'high',

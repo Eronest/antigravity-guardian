@@ -13,7 +13,7 @@ const SECRET_PATTERNS = [
   /\b(gh[pousr]_[A-Za-z0-9]{20,})\b/g,
   /\b(AKIA[0-9A-Z]{16})\b/g,
   /(Authorization\s*:\s*Bearer\s+)[^\s"']{8,}/gi,
-  /((?:password|passwd|secret|token|api[_-]?key|cookie)\s*[:=]\s*["']?)[^\s"',;]{6,}/gi
+  /\b((?:[A-Za-z0-9_-]*[_-])?(?:password|passwd|pass|secret|token|api[_-]?key|cookie)\s*[:=]\s*["']?)[^\s"',;]{6,}/gi
 ];
 
 export function redactText(text, maxLen = 320) {

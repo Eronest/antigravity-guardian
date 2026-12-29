@@ -11,7 +11,29 @@ export const GEMINI_ROOT = process.env.GEMINI_HOME
   : path.join(HOME_DIR, '.gemini');
 export const AGY_APP_DIR = path.join(GEMINI_ROOT, 'antigravity');
 export const AGY_CLI_DIR = path.join(GEMINI_ROOT, 'antigravity-cli');
+export const AGY_IDE_DIR = path.join(GEMINI_ROOT, 'antigravity-ide');
 export const AGY_CONFIG_DIR = path.join(GEMINI_ROOT, 'config');
+
+export function normPathForCompare(p) {
+  try {
+    const resolved = path.resolve(p);
+    return IS_WINDOWS ? resolved.toLowerCase() : resolved;
+  } catch {
+    const raw = String(p || '');
+    return IS_WINDOWS ? raw.toLowerCase() : raw;
+  }
+}
+
+export function isWithin(folder, target) {
+  try {
+    const base = normPathForCompare(folder);
+    const dest = normPathForCompare(target);
+    const rel = path.relative(base, dest);
+    return !path.isAbsolute(rel) && rel !== '..' && !rel.startsWith('..' + path.sep);
+  } catch {
+    return false;
+  }
+}
 
 // Runtime state lives strictly outside the plugin directory so plugin upgrades never wipe logs
 // and read-only plugin installations work cleanly.

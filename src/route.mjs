@@ -5,10 +5,19 @@ import {
   AGY_APP_DIR,
   AGY_CLI_DIR,
   AGY_CONFIG_DIR,
-  IS_WINDOWS,
+  AGY_IDE_DIR,
   TOGGLES_DIR,
-  ensureStateDir
+  ensureStateDir,
+  isWithin,
+  normPathForCompare
 } from './config.mjs';
+import {
+  isSubagentEvent,
+  readLatestUserExplicitRaw,
+  resolveRootTranscriptPath
+} from './transcript.mjs';
+
+export { isWithin, normPathForCompare };
 
 function readJsonSafe(file) {
   try {
@@ -23,27 +32,6 @@ function readTextSafe(file) {
     return fs.readFileSync(file, 'utf8');
   } catch {
     return '';
-  }
-}
-
-export function normPathForCompare(p) {
-  try {
-    const resolved = path.resolve(p);
-    return IS_WINDOWS ? resolved.toLowerCase() : resolved;
-  } catch {
-    const raw = String(p || '');
-    return IS_WINDOWS ? raw.toLowerCase() : raw;
-  }
-}
-
-export function isWithin(folder, target) {
-  try {
-    const base = normPathForCompare(folder);
-    const dest = normPathForCompare(target);
-    const rel = path.relative(base, dest);
-    return !path.isAbsolute(rel) && rel !== '..' && !rel.startsWith('..' + path.sep);
-  } catch {
-    return false;
   }
 }
 
@@ -109,8 +97,15 @@ const TOGGLE_ON_RE = /^(?:【帮我审批】|\[guardian\s+on\])/i;
 
 export function resolveRoute(event) {
   const id = event?.rootConversationId || event?.conversationId || '';
-  const input = String(event?.lastUserInput || '').trim();
+  let input = String(event?.lastUserInput || '').trim();
   const validId = /^[a-f0-9-]{32,40}$/i.test(id);
+
+  // Subagents spawned via /boost or invoke_subagent arrive with empty lastUserInput;
+  // check the root conversation's latest explicit user request for manual toggles.
+  if (!input && validId && isSubagentEvent(event)) {
+    const rootTp = resolveRootTranscriptPath(event);
+    if (rootTp) input = readLatestUserExplicitRaw(rootTp);
+  }
 
   // Optional per-conversation manual toggle (bilingual: 【帮我审批】 / [guardian on])
   if (validId) {
@@ -146,10 +141,13 @@ export function resolveRoute(event) {
     return { mode: 'native', source: `cli:${agentMode || 'default'}` };
   }
 
-  // Antigravity App routing with strict I/O short-circuit:
+  // Antigravity App / IDE routing with strict I/O short-circuit:
   // 1. Conversation override (1 syscall — skips reading projects/* & config.json)
   if (validId) {
-    const pbtxt = readTextSafe(path.join(AGY_APP_DIR, 'annotations', `${id}.pbtxt`));
+    const baseDir = event?.transcriptPath && isWithin(AGY_IDE_DIR, event.transcriptPath)
+      ? AGY_IDE_DIR
+      : AGY_APP_DIR;
+    const pbtxt = readTextSafe(path.join(baseDir, 'annotations', `${id}.pbtxt`));
     const convPreset = extractPbtxtPreset(pbtxt);
     if (convPreset) {
       return convPreset === 'AGENT_PERMISSION_PRESET_AUTO'

@@ -24,7 +24,7 @@
   3. **第 3 层 — 常驻本地小模型 Guardian**：
      - 后台运行仅监听 `127.0.0.1` 随机端口 + 32 字节随机令牌的守护进程，内部常驻单个 `agy --mode plan --input-format stream-json --output-format stream-json` 工作进程（复用本机登录态，无需额外 API Key）。
      - 借助 Prompt Cache 复用，热审延迟相比冷启动提速约 3–4 倍，且对纯只读低风险命令内置 3 分钟内存缓存。
-     - **防间接提示注入隔离**：仅从 `transcript.jsonl` 提取最近的用户显式请求，绝不把网页、命令输出或第三方工具返回拼入审核上下文。
+     - **防间接提示注入隔离（支持子代理回溯）**：仅从 `transcript.jsonl` 提取最近的用户显式请求，绝不把网页、命令输出或子代理系统提示词拼入审核上下文；`/boost` 与 `invoke_subagent` 派生的子代理会自动安全回溯根会话的用户显式意图。
      - **Codex 三档裁决**：
        - `allow`（`low` / `medium`）→ 自动放行（`auto_approve`）
        - `ask`（`high`）→ 强制弹窗请人工确认（`force_ask`）

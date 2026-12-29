@@ -1,7 +1,7 @@
 {
   "name": "antigravity-guardian",
   "displayName": "Antigravity Guardian",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Codex-style local small-model security guardian for Antigravity Auto mode: 3-tier risk verdicts (allow / ask / deny), cross-platform anti-tamper & secret redlines, warm stream-json daemon, and redacted audit logging.",
   "author": {
     "name": "Eronest",

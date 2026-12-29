@@ -15,6 +15,7 @@ import {
 import { isWithin, normPathForCompare } from './route.mjs';
 import { redactText } from './audit.mjs';
 import { MSG } from './i18n.mjs';
+export { extractUserIntent, resolveRootTranscriptPath } from './transcript.mjs';
 
 function compileUserRegexes(patterns, flags = 'i') {
   const out = [];
@@ -645,64 +646,4 @@ export function evaluatePolicy(event) {
   }
 
   return { action: 'pass', stage: 'fast-allow-other', target: name };
-}
-
-// ---------- Injection-isolated user intent extraction ----------
-
-function cleanUserText(raw) {
-  if (typeof raw !== 'string') return '';
-  let text = raw;
-  const reqMatch = text.match(/<USER_REQUEST>\s*([\s\S]*?)\s*<\/USER_REQUEST>/);
-  if (reqMatch) {
-    text = reqMatch[1];
-  } else {
-    text = text.replace(/<ADDITIONAL_METADATA>[\s\S]*/g, '');
-    text = text.replace(/<SYSTEM_MESSAGE>[\s\S]*?<\/SYSTEM_MESSAGE>/g, '');
-  }
-  text = text.replace(/<[A-Z][A-Z0-9_]*>[\s\S]*?<\/[A-Z][A-Z0-9_]*>/g, '');
-  return redactText(text, 280);
-}
-
-/**
- * Extract recent pure USER_EXPLICIT requests from transcript.jsonl (tail-bounded, injection-isolated).
- */
-export function extractUserIntent(transcriptPath, lastUserInput) {
-  const recent = [];
-  if (transcriptPath) {
-    try {
-      const stat = fs.statSync(transcriptPath);
-      const maxRead = 512 * 1024;
-      let text;
-      if (stat.size <= maxRead) {
-        text = fs.readFileSync(transcriptPath, 'utf8');
-      } else {
-        const fd = fs.openSync(transcriptPath, 'r');
-        const buf = Buffer.alloc(maxRead);
-        fs.readSync(fd, buf, 0, maxRead, stat.size - maxRead);
-        fs.closeSync(fd);
-        text = buf.toString('utf8');
-        const firstNl = text.indexOf('\n');
-        if (firstNl >= 0) text = text.slice(firstNl + 1);
-      }
-      const lines = text.split(/\r?\n/);
-      for (const line of lines) {
-        if (!line || !line.includes('"USER_INPUT"')) continue;
-        try {
-          const obj = JSON.parse(line);
-          if (obj?.type !== 'USER_INPUT' || obj?.source !== 'USER_EXPLICIT') continue;
-          const cleaned = cleanUserText(obj.content);
-          if (cleaned && recent[recent.length - 1] !== cleaned) {
-            recent.push(cleaned);
-          }
-        } catch {}
-      }
-    } catch {}
-  }
-
-  const current = redactText(String(lastUserInput || '').trim(), 600);
-  const history = recent.filter(m => m !== current).slice(-4);
-  return {
-    recentUserRequests: history,
-    currentUserRequest: current || (recent[recent.length - 1] || '')
-  };
 }

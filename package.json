@@ -1,6 +1,6 @@
 {
   "name": "antigravity-guardian",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Codex-style local small-model security guardian plugin for Google Antigravity",
   "type": "module",
   "private": false,
